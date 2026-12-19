@@ -75,9 +75,21 @@ footer{background:#2b1a14;color:#f3dfcc;padding:28px 0;text-align:center;font-si
 #ov.on{opacity:1;pointer-events:auto}
 #dr{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:31;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #dr.on{transform:none}
-#items{flex:1;overflow:auto;margin:10px 0}
-.it{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.it div{flex:1}.it small{color:var(--mut)}
+#dr{overflow-y:auto}
+.st{font:800 .95rem Nunito,sans-serif;margin:18px 0 8px;display:flex;align-items:center;gap:8px;color:var(--red)}
+.st span{background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:.8rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;align-items:center;gap:8px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px;font-weight:800;font-size:.86rem;transition:.15s}
+.tile span{font-size:1.3rem}
+.tile.on{border-color:var(--red);background:rgba(200,54,31,.1);box-shadow:0 0 0 3px rgba(242,165,22,.45)}
+#cashBox,#cardBox{margin-top:8px;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:6px 12px 10px}
+.chip{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-weight:700;font-size:.9rem}
+#dr .chip input{width:auto;margin:0}
+.foot{position:sticky;bottom:0;background:var(--bg);padding-top:10px;border-top:1px solid var(--line);margin-top:14px;padding-bottom:2px}
+#items{flex:none;margin:10px 0}
+.it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.it div{flex:1}
+#dr input.note{flex-basis:100%;padding:7px 10px;margin:0;font-size:.85rem}.it small{color:var(--mut)}
 .qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .rm{background:none;border:0;color:var(--red);font-weight:800}
 #dr input,#dr select{width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;margin:4px 0}
@@ -97,7 +109,6 @@ footer{background:#2b1a14;color:#f3dfcc;padding:28px 0;text-align:center;font-si
 <button class="tbtn" id="theme" aria-label="Alternar tema">◐</button>
 <button class="ibtn" id="cartBtn">🛒 Pedido (<span id="cnt">0</span>)</button>
 </div></header>
-<div class="notice">⚠️ Cardápio, preços e fotos de EXEMPLO (fotos ilustrativas) — o dono precisa confirmar antes de divulgar.</div>
 
 <main>
 <div class="hero" id="inicio"><div class="wrap">
@@ -135,7 +146,7 @@ footer{background:#2b1a14;color:#f3dfcc;padding:28px 0;text-align:center;font-si
 </div></div></section>
 
 <section id="contato"><div class="wrap">
-<h2>Contato</h2><p class="sub">Refeição no local, para viagem e entrega sem contato.</p>
+<h2>Contato</h2><p class="sub">Refeição no local, para viagem e entrega.</p>
 <div class="contact">
 <div class="box"><h3 style="font-size:1.1rem">📍 Endereço</h3><p>R. Santa Cruz, 84 – Vila Santa Cruz<br>Montes Claros – MG, 39400-134</p><a class="btn" id="map" target="_blank" rel="noopener" href="#">Abrir no Google Maps</a></div>
 <div class="box"><h3 style="font-size:1.1rem">🕒 Horário</h3><p id="hrs2"></p><p>📞 <a id="tel" href="#"></a></p><a class="btn" id="wa2" target="_blank" rel="noopener" href="#">Chamar no WhatsApp</a></div>
@@ -148,14 +159,29 @@ footer{background:#2b1a14;color:#f3dfcc;padding:28px 0;text-align:center;font-si
 <aside id="dr" aria-label="Pedido" aria-hidden="true">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Seu pedido</h2><button class="rm" id="close">Fechar ✕</button></div>
 <div id="items"></div>
+<h3 class="st"><span>1</span> Seus dados</h3>
 <input id="name" placeholder="Seu nome" autocomplete="name">
-<select id="mode"></select>
-<input id="addr" placeholder="Endereço para entrega" style="display:none">
+<h3 class="st"><span>2</span> Como quer receber?</h3>
+<div id="modes" class="opts"></div>
+<input id="addr" placeholder="Endereço completo (rua, número, bairro)" style="display:none" autocomplete="street-address">
+<input id="ref" placeholder="Ponto de referência (opcional) ex.: perto da padaria" style="display:none" maxlength="100">
+<h3 class="st"><span>3</span> Forma de pagamento</h3>
+<div id="pays" class="opts"></div>
+<div id="cashBox" style="display:none">
+<label class="chip"><input type="radio" name="tr" value="no" checked> Não preciso de troco</label>
+<label class="chip"><input type="radio" name="tr" value="yes"> Preciso de troco</label>
+<input id="troco" inputmode="decimal" placeholder="Troco para quanto? (ex.: 50)" style="display:none">
+</div>
+<div id="cardBox" style="display:none">
+<label class="chip"><input type="radio" name="cd" value="Débito"> Débito</label>
+<label class="chip"><input type="radio" name="cd" value="Crédito"> Crédito</label>
+</div>
+<div class="foot">
 <div class="tot"><span>Total</span><span id="total">R$ 0,00</span></div>
 <small id="feeNote" style="color:var(--mut)"></small>
 <button class="send" id="send">Enviar pedido pelo WhatsApp</button>
 <div id="fb" style="display:none;margin-top:8px;font-size:.85rem;color:var(--mut)">Se o WhatsApp não abriu: <a id="fbl" target="_blank" rel="noopener" href="#">abrir o link</a> · <a id="fbd" href="#">abrir o app</a> · <button class="rm" id="cp">Copiar mensagem</button> e cole na conversa com (38) 99855-4472.</div>
-</aside>
+</div></aside>
 <div id="toast" role="status"></div>
 
 <script>
@@ -170,9 +196,10 @@ const STORE={
  address:"R. Santa Cruz, 84 - Vila Santa Cruz, Montes Claros - MG, 39400-134",
  hours:"Abre às 18:30 (dias da semana e horário de fechamento: a confirmar com a loja)",
  hoursShort:"🕒 Abre às 18:30",
- modes:[{id:"local",label:"Comer no local"},{id:"retirada",label:"Retirar (para viagem)"},{id:"entrega",label:"Entrega (sem contato)",delivery:true}],
+ modes:[{id:"local",label:"Comer no local",icon:"🍽️"},{id:"retirada",label:"Retirar (para viagem)",icon:"🛍️"},{id:"entrega",label:"Entrega",icon:"🛵",delivery:true}],
  deliveryFeeNote:"Taxa e área de entrega: a combinar pelo WhatsApp (exemplo, não informado).",
- insta:""
+ insta:"",
+ pays:[{id:"pix",label:"Pix",icon:"💠"},{id:"cartao",label:"Cartão",icon:"💳",card:true},{id:"dinheiro",label:"Dinheiro",icon:"💵",cash:true}]
 };
 const CATS=["Hambúrgueres","Pizzas","Bebidas"];
 /* photo: coloque aqui o arquivo/data URI da foto real; enquanto vazio, aparece a ilustração. sample:true = exemplo */
@@ -195,9 +222,10 @@ const ITEMS=[
 const ph=(i,o)=>PH[i.id+"|"+(o||(i.opts&&i.opts[0]))]||PH[i.id]||i.photo;
 const $=s=>document.querySelector(s),R=v=>"R$ "+v.toFixed(2).replace(".",",");
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-let cat=0,cart={};
+let cat=0,cart={},notes={};
 try{cart=JSON.parse(localStorage.getItem("lu-cart")||"{}")}catch(e){cart={}}
-const save=()=>{try{localStorage.setItem("lu-cart",JSON.stringify(cart))}catch(e){}};
+try{notes=JSON.parse(localStorage.getItem("lu-notes")||"{}")}catch(e){notes={}}
+const save=()=>{try{localStorage.setItem("lu-cart",JSON.stringify(cart));localStorage.setItem("lu-notes",JSON.stringify(notes))}catch(e){}};
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)};
 const wa=(m)=>`https://wa.me/${STORE.whatsapp}${m?"?text="+encodeURIComponent(m):""}`;
 
@@ -213,7 +241,7 @@ function renderGrid(){
 function renderCart(){
  const ids=Object.keys(cart).filter(id=>ITEMS.some(i=>i.id===id.split("|")[0])&&cart[id]>0);
  let tot=0,n=0;
- $("#items").innerHTML=ids.length?ids.map(id=>{const i=ITEMS.find(x=>x.id===id.split("|")[0]),q=cart[id];tot+=i.price*q;n+=q;return `<div class="it"><div><b>${i.name}${id.includes("|")?" ("+id.split("|")[1]+")":""}</b><br><small>${R(i.price)} cada</small></div><div class="qty"><button data-m="${id}" aria-label="Menos">−</button> ${q} <button data-p="${id}" aria-label="Mais">+</button></div><button class="rm" data-r="${id}">Remover</button></div>`}).join(""):`<p class="empty">Seu pedido está vazio.</p>`;
+ $("#items").innerHTML=ids.length?ids.map(id=>{const i=ITEMS.find(x=>x.id===id.split("|")[0]),q=cart[id];tot+=i.price*q;n+=q;return `<div class="it"><div><b>${i.name}${id.includes("|")?" ("+id.split("|")[1]+")":""}</b><br><small>${R(i.price)} cada</small></div><div class="qty"><button data-m="${id}" aria-label="Menos">−</button> ${q} <button data-p="${id}" aria-label="Mais">+</button></div><button class="rm" data-r="${id}">Remover</button><input class="note" data-n="${id}" maxlength="80" placeholder="Observação (ex.: sem cebola)" aria-label="Observação do item" value="${(notes[id]||"").replace(/"/g,"&quot;")}"></div>`}).join(""):`<p class="empty">Seu pedido está vazio.</p>`;
  $("#total").textContent=R(tot);$("#cnt").textContent=n;
  const b=$("#cartBtn");b.classList.remove("pulse");void b.offsetWidth;if(n)b.classList.add("pulse");
  save();
@@ -224,29 +252,55 @@ $("#tabs").onclick=e=>{const t=e.target.closest(".tab");if(!t)return;cat=+t.data
 $("#q").oninput=renderGrid;
 $("#grid").onchange=e=>{const s=e.target.closest(".opt");if(!s)return;const c=s.closest(".card"),i=ITEMS.find(x=>x.id===c.dataset.id),im=c.querySelector(".img img"),u=ph(i,s.value);if(im&&u)im.src=u};
 $("#grid").onclick=e=>{const b=e.target.closest(".add");if(!b)return;const sel=b.closest(".cb").querySelector(".opt"),k=b.dataset.id+(sel?"|"+sel.value:"");cart[k]=(cart[k]||0)+1;renderCart();toast("Adicionado ao pedido ✔")};
-$("#items").onclick=e=>{const t=e.target;
+$("#items").onclick=e=>{const t=e.target;if(!t.closest("button"))return;
  if(t.dataset.p)cart[t.dataset.p]++;
  if(t.dataset.m)cart[t.dataset.m]=Math.max(0,cart[t.dataset.m]-1);
- if(t.dataset.r)delete cart[t.dataset.r];
+ if(t.dataset.r){delete cart[t.dataset.r];delete notes[t.dataset.r]}
  renderCart()};
+$("#items").oninput=e=>{const n=e.target.dataset.n;if(n){notes[n]=e.target.value;save()}};
 $("#cartBtn").onclick=()=>openCart(true);$("#close").onclick=$("#ov").onclick=()=>openCart(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")openCart(false)});
-$("#mode").innerHTML=STORE.modes.map(m=>`<option value="${m.id}">${m.label}</option>`).join("");
-$("#mode").onchange=()=>{const d=STORE.modes.find(m=>m.id===$("#mode").value).delivery;$("#addr").style.display=d?"block":"none";$("#feeNote").textContent=d?STORE.deliveryFeeNote:""};
+const cap=s=>s&&s===s.toLowerCase()?s.replace(/(^|\s)\S/g,c=>c.toUpperCase()):s;
+const capF=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+let mode=STORE.modes[0].id,pay="";
+const draw=()=>{
+ $("#modes").innerHTML=STORE.modes.map(m=>`<button type="button" class="tile${m.id===mode?" on":""}" data-m="${m.id}"><span>${m.icon||""}</span>${m.label}</button>`).join("");
+ $("#pays").innerHTML=STORE.pays.map(p=>`<button type="button" class="tile${p.id===pay?" on":""}" data-p="${p.id}"><span>${p.icon}</span>${p.label}</button>`).join("");
+ const md=STORE.modes.find(x=>x.id===mode),py=STORE.pays.find(x=>x.id===pay);
+ $("#addr").style.display=md.delivery?"block":"none";$("#ref").style.display=md.delivery?"block":"none";
+ $("#feeNote").textContent=md.delivery?STORE.deliveryFeeNote:"";
+ $("#cashBox").style.display=py&&py.cash?"block":"none";
+ $("#cardBox").style.display=py&&py.card?"block":"none";
+};
+$("#modes").onclick=e=>{const b=e.target.closest("[data-m]");if(b){mode=b.dataset.m;draw()}};
+$("#pays").onclick=e=>{const b=e.target.closest("[data-p]");if(b){pay=b.dataset.p;draw()}};
+$("#cashBox").onchange=()=>{$("#troco").style.display=document.querySelector('input[name=tr]:checked').value==="yes"?"block":"none"};
 $("#send").onclick=()=>{
  const ids=Object.keys(cart).filter(id=>cart[id]>0&&ITEMS.some(i=>i.id===id.split("|")[0]));
  if(!ids.length)return toast("Adicione itens ao pedido");
- const name=$("#name").value.trim();if(!name)return toast("Informe seu nome");
- const m=STORE.modes.find(x=>x.id===$("#mode").value),ad=$("#addr").value.trim();
+ const name=cap($("#name").value.trim());if(!name)return toast("Informe seu nome");
+ const m=STORE.modes.find(x=>x.id===mode),ad=capF($("#addr").value.trim()),rf=capF($("#ref").value.trim());
  if(m.delivery&&!ad)return toast("Informe o endereço de entrega");
- let tot=0;const lines=ids.map(id=>{const i=ITEMS.find(x=>x.id===id.split("|")[0]),q=cart[id];tot+=i.price*q;return `• ${q}x ${i.name}${id.includes("|")?" ("+id.split("|")[1]+")":""} — ${R(i.price*q)}`});
- const msg=`Olá, ${STORE.name}! Quero fazer um pedido:\n\n${lines.join("\n")}\n\nTotal: ${R(tot)}${m.delivery?" (+ taxa de entrega a combinar)":""}\nNome: ${name}\nAtendimento: ${m.label}${m.delivery?"\nEndereço: "+ad:""}`;
+ const py=STORE.pays.find(x=>x.id===pay);if(!py)return toast("Escolha a forma de pagamento");
+ let tot=0;const lines=ids.map(id=>{const i=ITEMS.find(x=>x.id===id.split("|")[0]),q=cart[id];tot+=i.price*q;const o=id.includes("|")?" ("+id.split("|")[1]+")":"";return `▪️ ${q}x ${i.name}${o} — ${R(i.price*q)}`+(notes[id]?`\n      ↳ _Obs: ${notes[id].trim()}_`:"")});
+ let payTxt=py.label;
+ if(py.card){const c=document.querySelector('input[name=cd]:checked');if(!c)return toast("Escolha débito ou crédito");payTxt="Cartão de "+c.value.toLowerCase()}
+ if(py.cash){
+  if(document.querySelector('input[name=tr]:checked').value==="yes"){
+   const v=parseFloat(($("#troco").value||"").replace(/[^\d,.]/g,"").replace(",","."));
+   if(!v)return toast("Informe o valor para o troco");
+   if(v<tot)return toast("O valor do troco deve ser maior que o total");
+   payTxt+=` — troco para ${R(v)}`;
+  }else payTxt+=" — não precisa de troco";
+ }
+ const msg=[`🍔 *NOVO PEDIDO — ${STORE.name}*`,"",`👤 *Cliente:* ${name}`,`${m.icon||"📦"} *Atendimento:* ${m.label}`,...(m.delivery?[`📍 *Endereço:* ${ad}`,...(rf?[`📌 *Referência:* ${rf}`]:[])]:[]),"","🧾 *ITENS*",...lines,"",`💰 *Total dos itens:* ${R(tot)}`,...(m.delivery?["🛵 *Taxa de entrega:* a combinar"]:[]),`💳 *Pagamento:* ${payTxt}`,"","Obrigado! 🙏"].join("\n");
  window.lastMsg=msg;const url=wa(msg),deep="whatsapp://send?phone="+STORE.whatsapp+"&text="+encodeURIComponent(msg);
  $("#fb").style.display="block";$("#fbl").href=url;$("#fbd").href=deep;
  const a=document.createElement("a");a.href=/Android|iPhone|iPad/i.test(navigator.userAgent)?deep:url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
 };
 $("#cp").onclick=()=>{const t=window.lastMsg||"";const fb=()=>{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");toast("Mensagem copiada ✔")}catch(e){toast("Não foi possível copiar")}x.remove()};
  try{navigator.clipboard.writeText(t).then(()=>toast("Mensagem copiada ✔"),fb)}catch(e){fb()}};
+draw();
 /* extras */
 $("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
 const tp=$("#top");tp.onclick=()=>scrollTo({top:0});
